@@ -1,10 +1,4 @@
-// =============================================================================
-// Project      : AES-128 Encryption System
-// File         : aes.v
-// Standard     : FIPS-197
-// Author       : Nam
-// =============================================================================
-
+﻿
 `timescale 1ns/1ps
 
 module aes_top (
@@ -17,9 +11,6 @@ module aes_top (
     output reg          done
 );
 
-    // -------------------------------------------------------------------------
-    // FSM
-    // -------------------------------------------------------------------------
     localparam S_IDLE   = 3'd0;
     localparam S_KEYEXP = 3'd1;
     localparam S_INIT   = 3'd2;
@@ -33,9 +24,6 @@ module aes_top (
     reg [127:0] round_keys [0:10];
     reg         kexp_done;
 
-    // -------------------------------------------------------------------------
-    // Key expansion (single-cycle in S_KEYEXP)
-    // -------------------------------------------------------------------------
     integer i;
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -59,9 +47,6 @@ module aes_top (
         end
     end
 
-    // -------------------------------------------------------------------------
-    // FSM + Datapath
-    // -------------------------------------------------------------------------
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             state      <= S_IDLE;
@@ -95,7 +80,6 @@ module aes_top (
                 end
 
                 S_FINAL: begin
-                    // Round 10: no MixColumns
                     ciphertext <= add_round_key(
                                      shift_rows(sub_bytes(state_reg)),
                                      round_keys[10]);
@@ -112,14 +96,7 @@ module aes_top (
         end
     end
 
-    // =========================================================================
-    // AES Functions
-    // =========================================================================
 
-    // -------------------------------------------------------------------------
-    // SubBytes — apply S-Box to all 16 bytes
-    // 128-bit layout: byte0 = bits[127:120], byte1 = bits[119:112], ..., byte15 = bits[7:0]
-    // -------------------------------------------------------------------------
     function [127:0] sub_bytes;
         input [127:0] in;
         integer b;
@@ -132,33 +109,6 @@ module aes_top (
         end
     endfunction
 
-    // -------------------------------------------------------------------------
-    // ShiftRows
-    // Byte layout (big-endian 128-bit): byte_i = bits[(15-i)*8 +: 8]
-    //
-    // AES column-major state (byte index):
-    //   col0      col1      col2      col3
-    //   row0:  0   4   8  12
-    //   row1:  1   5   9  13
-    //   row2:  2   6  10  14
-    //   row3:  3   7  11  15
-    //
-    // ShiftRows shifts row r left by r positions:
-    //   row0 (r=0): [0, 4, 8,12] -> [0, 4, 8,12]  (no shift)
-    //   row1 (r=1): [1, 5, 9,13] -> [5, 9,13, 1]
-    //   row2 (r=2): [2, 6,10,14] -> [10,14, 2, 6]
-    //   row3 (r=3): [3, 7,11,15] -> [15, 3, 7,11]
-    //
-    // Output byte_i comes from input byte_mapping[i]:
-    //   out_byte[ 0] = in_byte[ 0]   out_byte[ 1] = in_byte[ 5]
-    //   out_byte[ 2] = in_byte[10]   out_byte[ 3] = in_byte[15]
-    //   out_byte[ 4] = in_byte[ 4]   out_byte[ 5] = in_byte[ 9]
-    //   out_byte[ 6] = in_byte[14]   out_byte[ 7] = in_byte[ 3]
-    //   out_byte[ 8] = in_byte[ 8]   out_byte[ 9] = in_byte[13]
-    //   out_byte[10] = in_byte[ 2]   out_byte[11] = in_byte[ 7]
-    //   out_byte[12] = in_byte[12]   out_byte[13] = in_byte[ 1]
-    //   out_byte[14] = in_byte[ 6]   out_byte[15] = in_byte[11]
-    // -------------------------------------------------------------------------
     function [127:0] shift_rows;
         input [127:0] in;
         reg [7:0] s [0:15];
@@ -179,14 +129,6 @@ module aes_top (
         end
     endfunction
 
-    // -------------------------------------------------------------------------
-    // MixColumns
-    // Column k: bytes 4k, 4k+1, 4k+2, 4k+3 = bits[(127-32k):(96-32k)]
-    //   a0 = bits[127-32k : 120-32k]   (top byte of column)
-    //   a1 = bits[119-32k : 112-32k]
-    //   a2 = bits[111-32k : 104-32k]
-    //   a3 = bits[103-32k :  96-32k]
-    // -------------------------------------------------------------------------
     function [127:0] mix_columns;
         input [127:0] in;
         reg [7:0] a0,a1,a2,a3;
@@ -208,20 +150,11 @@ module aes_top (
         end
     endfunction
 
-    // AddRoundKey
     function [127:0] add_round_key;
         input [127:0] s, rk;
         begin add_round_key = s ^ rk; end
     endfunction
 
-    // -------------------------------------------------------------------------
-    // Key Expansion — one AES-128 key schedule step
-    // w0..w3 = four 32-bit words of prev_key (w0 = bits[127:96])
-    // new_w0 = w0 ^ SubWord(RotWord(w3)) ^ Rcon
-    // new_w1 = w1 ^ new_w0
-    // new_w2 = w2 ^ new_w1
-    // new_w3 = w3 ^ new_w2
-    // -------------------------------------------------------------------------
     function [127:0] key_expand;
         input [127:0] prev_key;
         input [7:0]   rcon;
@@ -231,7 +164,6 @@ module aes_top (
             w1  = prev_key[ 95:64];
             w2  = prev_key[ 63:32];
             w3  = prev_key[ 31: 0];
-            // RotWord(w3) = {w3[23:0], w3[31:24]} then SubWord, then XOR Rcon
             tmp = {sbox(w3[23:16]), sbox(w3[15:8]), sbox(w3[7:0]), sbox(w3[31:24])};
             tmp[31:24] = tmp[31:24] ^ rcon;
             w0  = w0 ^ tmp;
@@ -242,21 +174,16 @@ module aes_top (
         end
     endfunction
 
-    // GF(2^8) xtime (multiply by 2)
     function [7:0] gf2;
         input [7:0] a;
         begin gf2 = a[7] ? ({a[6:0],1'b0} ^ 8'h1b) : {a[6:0],1'b0}; end
     endfunction
 
-    // GF(2^8) multiply by 3 = xtime(a) ^ a
     function [7:0] gf3;
         input [7:0] a;
         begin gf3 = gf2(a) ^ a; end
     endfunction
 
-    // -------------------------------------------------------------------------
-    // AES S-Box (FIPS-197)
-    // -------------------------------------------------------------------------
     function [7:0] sbox;
         input [7:0] in;
         reg [7:0] lut [0:255];
