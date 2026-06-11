@@ -1,0 +1,8 @@
+<Command name="schRTLInfo"  delimiter="."  >
+<RTLBlock >
+<RTLInfo   name="state_0"  type="2"  fileName="design.sv"  >
+    <Seg beginLine="52"  endLine="87"  />
+  </RTLInfo>
+ <Instance name="aes_tb_low_cov.u_dut"  />
+</RTLBlock>
+ </Command>

@@ -1,0 +1,964 @@
+===============================================================================
+Module : aes_tb_high_cov
+===============================================================================
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 70.14  90.74  40.00  99.81 --      50.00 
+
+Source File(s) : 
+
+/home/runner/testbench.sv
+
+Module self-instances :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME            
+ 70.14  90.74  40.00  99.81 --      50.00 aes_tb_high_cov 
+
+
+
+-------------------------------------------------------------------------------
+Line Coverage for Module : aes_tb_high_cov
+
+             Line No.   Total   Covered  Percent
+TOTAL                      108       98    90.74
+INITIAL            25        1        1   100.00
+ALWAYS             26        2        2   100.00
+ROUTINE            83       23       21    91.30
+ROUTINE           114       10       10   100.00
+INITIAL           125       65       61    93.85
+ALWAYS            224        1        1   100.00
+ALWAYS            226        2        1    50.00
+INITIAL           231        4        1    25.00
+
+24                      
+25         1/1              initial clk = 0;
+26         2/2              always #5 clk = ~clk;
+27                      
+28                          integer pass_cnt, fail_cnt;
+29                      
+30                          covergroup cg_aes @(posedge clk);
+31                      
+32                              cp_fsm_state: coverpoint fsm_state {
+33                                  bins idle    = {3'd0};
+34                                  bins keyexp  = {3'd1};
+35                                  bins init_st = {3'd2};
+36                                  bins round_r = {3'd3};
+37                                  bins final_r = {3'd4};
+38                                  bins done_s  = {3'd5};
+39                              }
+40                      
+41                              cp_fsm_trans: coverpoint fsm_state {
+42                                  bins idle_to_keyexp  = (3'd0 => 3'd1);
+43                                  bins keyexp_to_init  = (3'd1 => 3'd2);
+44                                  bins init_to_round   = (3'd2 => 3'd3);
+45                                  bins round_to_final  = (3'd3 => 3'd4);
+46                                  bins final_to_done_s = (3'd4 => 3'd5);
+47                                  bins done_s_to_idle  = (3'd5 => 3'd0);
+48                              }
+49                      
+50                              cp_start_high:  coverpoint start { bins asserted   = {1}; }
+51                              cp_done_high:   coverpoint done  { bins asserted   = {1}; }
+52                      
+53                              cp_rst_active:  coverpoint rst_n {
+54                                  bins deasserted = {0};   // rst_n=0 seen
+55                                  bins active     = {1};
+56                              }
+57                      
+58                              cp_sbox_input: coverpoint plaintext[127:120] {
+59                                  bins low    = {[8'h00 : 8'h3F]};
+60                                  bins mid_lo = {[8'h40 : 8'h7F]};
+61                                  bins mid_hi = {[8'h80 : 8'hBF]};
+62                                  bins high   = {[8'hC0 : 8'hFF]};
+63                              }
+64                      
+65                              cp_key_byte0: coverpoint key[127:120] {
+66                                  bins zero    = {8'h00};
+67                                  bins low     = {[8'h01 : 8'h7F]};
+68                                  bins high    = {[8'h80 : 8'hFE]};
+69                                  bins all_one = {8'hFF};
+70                              }
+71                      
+72                          endgroup
+73                      
+74                          cg_aes cg_inst = new();
+75                      
+76                          task run_test;
+77                              input [127:0] pt_in;
+78                              input [127:0] key_in;
+79                              input [127:0] exp_ct;
+80                              input integer tvnum;
+81                              integer timeout;
+82                              begin
+83         2/2                      @(negedge clk);
+84         1/1                      plaintext = pt_in;
+85         1/1                      key       = key_in;
+86         1/1                      start     = 1'b1;
+87         2/2                      @(negedge clk);
+88         1/1                      start = 1'b0;
+89                      
+90         1/1                      timeout = 0;
+91         1/1                      while (!done && timeout < 200) begin
+92         2/2                          @(posedge clk);
+93         1/1                          timeout = timeout + 1;
+94                                  end
+                   ==>  WHILE_FALSE
+95                      
+96         1/1                      if (timeout >= 200) begin
+97         0/1     ==>                  $display("[TIMEOUT] Test %0d at %0t ns", tvnum, $time);
+98         0/1     ==>                  fail_cnt = fail_cnt + 1;
+99                                  end else begin
+100        2/2                          @(negedge clk);
+101        1/1                          if (ciphertext === exp_ct) begin
+102        1/1                              $display("[PASS] TV%-2d | CT = %h", tvnum, ciphertext);
+103        1/1                              pass_cnt = pass_cnt + 1;
+104                                     end else begin
+105        1/1                              $display("[FAIL] TV%-2d | GOT = %h  EXP = %h", tvnum, ciphertext, exp_ct);
+106        1/1                              fail_cnt = fail_cnt + 1;
+107                                     end
+108                                 end
+109                             end
+110                         endtask
+111                     
+112                         task do_reset;
+113                             begin
+114        1/1                      rst_n     = 0;
+115        1/1                      start     = 0;
+116        1/1                      plaintext = 0;
+117        1/1                      key       = 0;
+118        3/3                      repeat(4) @(negedge clk);   // 4 cycles â€” covers reset hold requirement
+                        REPEAT_FALSE
+119        1/1                      rst_n = 1;
+120        2/2                      @(negedge clk);
+121                             end
+122                         endtask
+123                     
+124                         initial begin
+125        1/1                  pass_cnt = 0;
+126        1/1                  fail_cnt = 0;
+127                     
+128        1/1                  $display("=======================================================");
+129        1/1                  $display("  AES-128 High-Coverage Testbench");
+130        1/1                  $display("  Targets: FSM states, transitions, S-Box bins, resets");
+131        1/1                  $display("=======================================================");
+132                     
+133        1/1                  do_reset;   // Covers: cp_rst_active(deasserted), fsm_state(idle)
+134                     
+135        1/1                  run_test(128'h3243F6A8885A308D313198A2E0370734,
+136                                      128'h2B7E151628AED2A6ABF7158809CF4F3C,
+137                                      128'h3925841D02DC09FBDC118597196A0B32, 0);
+138                     
+139        1/1                  run_test(128'h00112233445566778899AABBCCDDEEFF,
+140                                      128'h000102030405060708090A0B0C0D0E0F,
+141                                      128'h69C4E0D86A7B0430D8CDB78070B4C55A, 1);
+142                     
+143        1/1                  run_test(128'h00000000000000000000000000000000,
+144                                      128'h00000000000000000000000000000000,
+145                                      128'h66E94BD4EF8A2C3B884CFA59CA342B2E, 2);
+146                     
+147        1/1                  run_test(128'hFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF,
+148                                      128'hFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF,
+149                                      128'hBCBF217CB280CF30B2517052193AB979, 3);
+150                     
+151        1/1                  run_test(128'h80000000000000000000000000000000,
+152                                      128'h00000000000000000000000000000000,
+153                                      128'h3AD78E726C1EC02B7EBFE92B23D9EC34, 4);
+154                     
+155        1/1                  run_test(128'h00000000000000000000000000000000,
+156                                      128'h80000000000000000000000000000000,
+157                                      128'h0EDD33D3C621E546455BD8BA1418BEC8, 5);
+158                     
+159        1/1                  run_test(128'h6BC1BEE22E409F96E93D7E117393172A,
+160                                      128'h2B7E151628AED2A6ABF7158809CF4F3C,
+161                                      128'h3AD77BB40D7A3660A89ECAF32466EF97, 6);
+162                     
+163        1/1                  $display("\n[INFO] Mid-operation reset test...");
+164        2/2                  @(negedge clk);
+165        1/1                  plaintext = 128'hDEADBEEFCAFEBABE0123456789ABCDEF;
+166        1/1                  key       = 128'h0F1E2D3C4B5A69788796A5B4C3D2E1F0;
+167        1/1                  start = 1'b1;
+168        3/3                  @(negedge clk); start = 1'b0;
+169        3/3                  repeat(4) @(negedge clk);    // Interrupt mid-way (in S_ROUND)
+                        REPEAT_FALSE
+170        1/1                  do_reset;
+171        1/1                  run_test(128'h3243F6A8885A308D313198A2E0370734,
+172                                      128'h2B7E151628AED2A6ABF7158809CF4F3C,
+173                                      128'h3925841D02DC09FBDC118597196A0B32, 7);
+174                     
+175        1/1                  $display("\n[INFO] Back-to-back test...");
+176        1/1                  run_test(128'h3243F6A8885A308D313198A2E0370734,
+177                                      128'h2B7E151628AED2A6ABF7158809CF4F3C,
+178                                      128'h3925841D02DC09FBDC118597196A0B32, 8);
+179        1/1                  run_test(128'h00112233445566778899AABBCCDDEEFF,
+180                                      128'h000102030405060708090A0B0C0D0E0F,
+181                                      128'h69C4E0D86A7B0430D8CDB78070B4C55A, 9);
+182                     
+183        1/1                  $display("\n[INFO] done pulse-width check...");
+184        2/2                  @(negedge clk);
+185        1/1                  plaintext = 128'h00000000000000000000000000000000;
+186        1/1                  key       = 128'h00000000000000000000000000000000;
+187        4/4                  start = 1'b1; @(negedge clk); start = 1'b0;
+188        2/2                  @(posedge done);
+189        2/2                  @(posedge clk);
+190        1/1                  if (!done) begin
+191        0/1     ==>              $display("[PASS] done de-asserted within 1 cycle");
+192        0/1     ==>              pass_cnt = pass_cnt + 1;
+193                             end else begin
+194        2/2                      @(posedge clk);
+195        1/1                      if (!done) begin
+196        1/1                          $display("[PASS] done de-asserted within 2 cycles");
+197        1/1                          pass_cnt = pass_cnt + 1;
+198                                 end else
+199        0/1     ==>                  $display("[WARN] done held >2 cycles â€” check FSM");
+200                             end
+201                     
+202        1/1                  run_test(128'h55AABBCC00112233DDEEFF998877665544,
+203                                      128'h2B7E151628AED2A6ABF7158809CF4F3C,
+204                                      128'h0,   // expected CT not checked â€” bin hit is the goal
+205                                      10);      // fail_cnt will increment; adjust exp_ct if known
+206                     
+207        1/1                  $display("\n=======================================================");
+208        1/1                  $display("  SIMULATION COMPLETE");
+209        1/1                  $display("  PASS : %0d", pass_cnt);
+210        1/1                  $display("  FAIL : %0d", fail_cnt);
+211        1/1                  $display("=======================================================");
+212        1/1                  if (fail_cnt == 0)
+213        0/1     ==>              $display("  RESULT : ** ALL TESTS PASSED **\n");
+214                             else
+215        1/1                      $display("  RESULT : ** %0d TEST(S) FAILED **\n", fail_cnt);
+216                     
+217        1/1                  $display("  Functional coverage (cg_aes): check .vdb with urg");
+218        1/1                  $display("  Expected: >85%% bin hit rate across all coverpoints");
+219                     
+220        1/1                  $finish;
+221                         end
+222                     
+223                         reg [127:0] ct_snap;
+224        1/1              always @(posedge done) ct_snap = ciphertext;
+225                         always @(posedge clk) begin
+226        1/1                  if (done && ciphertext !== ct_snap)
+227        0/1     ==>              $display("[ASSERT] ciphertext changed while done=1 at %0t", $time);
+                        MISSING_ELSE
+228                         end
+229                     
+230                         initial begin
+231        1/2     ==>          #500000;
+232        0/1     ==>          $display("[WATCHDOG] 500 us limit reached â€” forcing exit");
+233        0/1     ==>          $finish;
+
+-------------------------------------------------------------------------------
+Cond Coverage for Module : aes_tb_high_cov
+
+               Total   Covered  Percent
+Conditions          5        2    40.00
+Logical             5        2    40.00
+Non-Logical         0        0
+Event               0        0
+
+ LINE       91
+ EXPRESSION (((!done)) && (timeout < 200))
+             ----1----    -------2-------
+
+-1- -2- Status
+ 0   1  Not Covered
+ 1   0  Not Covered
+ 1   1  Covered
+
+ LINE       212
+ EXPRESSION (fail_cnt == 0)
+            -------1-------
+
+-1- Status
+ 0  Covered
+ 1  Not Covered
+
+-------------------------------------------------------------------------------
+Toggle Coverage for Module : aes_tb_high_cov
+                Total Covered Percent 
+Totals          9     8       88.89   
+Total Bits      1038  1036    99.81   
+Total Bits 0->1 519   518     99.81   
+Total Bits 1->0 519   518     99.81   
+
+                                  
+Signals          9    8    88.89  
+Signal Bits      1038 1036 99.81  
+Signal Bits 0->1 519  518  99.81  
+Signal Bits 1->0 519  518  99.81  
+
+Signal Details
+                  Toggle Toggle 1->0 Toggle 0->1 
+clk               Yes    Yes         Yes         
+rst_n             Yes    Yes         Yes         
+start             Yes    Yes         Yes         
+plaintext[127:0]  Yes    Yes         Yes         
+key[127:0]        Yes    Yes         Yes         
+ciphertext[127:0] Yes    Yes         Yes         
+done              Yes    Yes         Yes         
+fsm_state[2:0]    Yes    Yes         Yes         
+ct_snap[99:0]     Yes    Yes         Yes         
+ct_snap[100]      No     No          No          
+ct_snap[127:101]  Yes    Yes         Yes         
+
+
+-------------------------------------------------------------------------------
+Branch Coverage for Module : aes_tb_high_cov
+         Line No. Total Covered Percent 
+Branches          10    5       50.00   
+IF       190      3     1       33.33   
+IF       212      2     1       50.00   
+IF       226      2     1       50.00   
+IF       96       3     2       66.67   
+
+
+190                if (!done) begin
+                   -1-  
+191                    $display("[PASS] done de-asserted within 1 cycle");
+                       ==>
+192                    pass_cnt = pass_cnt + 1;
+193                end else begin
+194                    @(posedge clk);
+195                    if (!done) begin
+                       -2-  
+196                        $display("[PASS] done de-asserted within 2 cycles");
+                           ==>
+197                        pass_cnt = pass_cnt + 1;
+198                    end else
+199                        $display("[WARN] done held >2 cycles â€” check FSM");
+                           ==>
+
+Branches:
+
+-1- -2- Status      
+1   -   Not Covered 
+0   1   Covered     
+0   0   Not Covered 
+
+
+212                if (fail_cnt == 0)
+                   -1-  
+213                    $display("  RESULT : ** ALL TESTS PASSED **\n");
+                       ==>
+214                else
+215                    $display("  RESULT : ** %0d TEST(S) FAILED **\n", fail_cnt);
+                       ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+226                if (done && ciphertext !== ct_snap)
+                   -1-  
+227                    $display("[ASSERT] ciphertext changed while done=1 at %0t", $time);
+                       ==>
+                       MISSING_ELSE
+                       ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+96                     if (timeout >= 200) begin
+                       -1-  
+97                         $display("[TIMEOUT] Test %0d at %0t ns", tvnum, $time);
+                           ==>
+98                         fail_cnt = fail_cnt + 1;
+99                     end else begin
+100                        @(negedge clk);
+101                        if (ciphertext === exp_ct) begin
+                           -2-  
+102                            $display("[PASS] TV%-2d | CT = %h", tvnum, ciphertext);
+                               ==>
+103                            pass_cnt = pass_cnt + 1;
+104                        end else begin
+105                            $display("[FAIL] TV%-2d | GOT = %h  EXP = %h", tvnum, ciphertext, exp_ct);
+                               ==>
+
+Branches:
+
+-1- -2- Status      
+1   -   Not Covered 
+0   1   Covered     
+0   0   Covered     
+
+
+-------------------------------------------------------------------------------
+===============================================================================
+Module Instance : aes_tb_high_cov
+===============================================================================
+
+Instance :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 70.14  90.74  40.00  99.81 --      50.00 
+
+
+Instance's subtree :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 83.43  97.58  72.73  99.90  70.00  76.92 
+
+
+Module : 
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME            
+ 70.14  90.74  40.00  99.81 --      50.00 aes_tb_high_cov 
+
+
+Parent : 
+
+none
+----------------
+
+
+Subtrees :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME  
+ 92.69  99.71 100.00 100.00  70.00  93.75 u_dut 
+
+
+
+-------------------------------------------------------------------------------
+Since this is the module's only instance, the coverage report is the same as for the module.
+===============================================================================
+Module : aes_top
+===============================================================================
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 92.69  99.71 100.00 100.00  70.00  93.75 
+
+Source File(s) : 
+
+/home/runner/design.sv
+
+Module self-instances :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME                  
+ 92.69  99.71 100.00 100.00  70.00  93.75 aes_tb_high_cov.u_dut 
+
+
+
+-------------------------------------------------------------------------------
+Line Coverage for Module : aes_top
+
+             Line No.   Total   Covered  Percent
+TOTAL                      347      346    99.71
+ALWAYS             29       18       18   100.00
+ALWAYS             51       24       23    95.83
+ROUTINE           105        4        4   100.00
+ROUTINE           118       19       19   100.00
+ROUTINE           138       11       11   100.00
+ROUTINE           155        1        1   100.00
+ROUTINE           163       11       11   100.00
+ROUTINE           179        1        1   100.00
+ROUTINE           184        1        1   100.00
+ROUTINE           191      257      257   100.00
+
+28                          always @(posedge clk or negedge rst_n) begin
+29         1/1                  if (!rst_n) begin
+30         1/1                      kexp_done <= 1'b0;
+31         2/2                      for (i = 0; i <= 10; i = i+1) round_keys[i] <= 128'd0;
+32         1/1                  end else if (state == S_KEYEXP) begin
+33         1/1                      round_keys[0]  <= key;
+34         1/1                      round_keys[1]  <= key_expand(key,             8'h01);
+35         1/1                      round_keys[2]  <= key_expand(key_expand(key,8'h01), 8'h02);
+36         1/1                      round_keys[3]  <= key_expand(key_expand(key_expand(key,8'h01),8'h02), 8'h04);
+37         1/1                      round_keys[4]  <= key_expand(key_expand(key_expand(key_expand(key,8'h01),8'h02),8'h04), 8'h08);
+38         1/1                      round_keys[5]  <= key_expand(key_expand(key_expand(key_expand(key_expand(key,8'h01),8'h02),8'h04),8'h08), 8'h10);
+39         1/1                      round_keys[6]  <= key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key,8'h01),8'h02),8'h04),8'h08),8'h10), 8'h20);
+40         1/1                      round_keys[7]  <= key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key,8'h01),8'h02),8'h04),8'h08),8'h10),8'h20), 8'h40);
+41         1/1                      round_keys[8]  <= key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key,8'h01),8'h02),8'h04),8'h08),8'h10),8'h20),8'h40), 8'h80);
+42         1/1                      round_keys[9]  <= key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key,8'h01),8'h02),8'h04),8'h08),8'h10),8'h20),8'h40),8'h80), 8'h1b);
+43         1/1                      round_keys[10] <= key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key,8'h01),8'h02),8'h04),8'h08),8'h10),8'h20),8'h40),8'h80),8'h1b), 8'h36);
+44         1/1                      kexp_done <= 1'b1;
+45                              end else begin
+46         1/1                      kexp_done <= 1'b0;
+47                              end
+48                          end
+49                      
+50                          always @(posedge clk or negedge rst_n) begin
+51         1/1                  if (!rst_n) begin
+52         1/1                      state      <= S_IDLE;
+53         1/1                      round_cnt  <= 4'd0;
+54         1/1                      state_reg  <= 128'd0;
+55         1/1                      ciphertext <= 128'd0;
+56         1/1                      done       <= 1'b0;
+57                              end else begin
+58         1/1                      done <= 1'b0;
+59         1/1                      case (state)
+60                                      S_IDLE: begin
+61         2/2                              if (start) state <= S_KEYEXP;
+                        MISSING_ELSE
+62                                      end
+63                      
+64                                      S_KEYEXP: begin
+65         2/2                              if (kexp_done) state <= S_INIT;
+                        MISSING_ELSE
+66                                      end
+67                      
+68                                      S_INIT: begin
+69         1/1                              state_reg <= plaintext ^ round_keys[0];
+70         1/1                              round_cnt <= 4'd1;
+71         1/1                              state     <= S_ROUND;
+72                                      end
+73                      
+74                                      S_ROUND: begin
+75         1/1                              state_reg <= add_round_key(
+76                                                          mix_columns(shift_rows(sub_bytes(state_reg))),
+77                                                          round_keys[round_cnt]);
+78         1/1                              round_cnt <= round_cnt + 4'd1;
+79         2/2                              if (round_cnt == 4'd9) state <= S_FINAL;
+                        MISSING_ELSE
+80                                      end
+81                      
+82                                      S_FINAL: begin
+83         1/1                              ciphertext <= add_round_key(
+84                                                           shift_rows(sub_bytes(state_reg)),
+85                                                           round_keys[10]);
+86         1/1                              done  <= 1'b1;
+87         1/1                              state <= S_DONE;
+88                                      end
+89                      
+90                                      S_DONE: begin
+91         1/1                              state <= S_IDLE;
+92                                      end
+93                      
+94         0/1     ==>                  default: state <= S_IDLE;
+95                                  endcase
+96                              end
+97                          end
+98                      
+99                      
+100                         function [127:0] sub_bytes;
+101                             input [127:0] in;
+102                             integer b;
+103                             reg [127:0] out;
+104                             begin
+105        1/1                      out = 128'd0;
+106        1/1                      for (b = 0; b < 16; b = b+1)
+107        1/1                          out[(15-b)*8 +: 8] = sbox(in[(15-b)*8 +: 8]);
+108        1/1                      sub_bytes = out;
+109                             end
+110                         endfunction
+111                     
+112                         function [127:0] shift_rows;
+113                             input [127:0] in;
+114                             reg [7:0] s [0:15];
+115                             integer j;
+116                             reg [127:0] out;
+117                             begin
+118        1/1                      for (j = 0; j < 16; j = j+1)
+119        1/1                          s[j] = in[(15-j)*8 +: 8];
+120        2/2                      out[127:120] = s[ 0];  out[119:112] = s[ 5];
+121        2/2                      out[111:104] = s[10];  out[103: 96] = s[15];
+122        2/2                      out[ 95: 88] = s[ 4];  out[ 87: 80] = s[ 9];
+123        2/2                      out[ 79: 72] = s[14];  out[ 71: 64] = s[ 3];
+124        2/2                      out[ 63: 56] = s[ 8];  out[ 55: 48] = s[13];
+125        2/2                      out[ 47: 40] = s[ 2];  out[ 39: 32] = s[ 7];
+126        2/2                      out[ 31: 24] = s[12];  out[ 23: 16] = s[ 1];
+127        2/2                      out[ 15:  8] = s[ 6];  out[  7:  0] = s[11];
+128        1/1                      shift_rows = out;
+129                             end
+130                         endfunction
+131                     
+132                         function [127:0] mix_columns;
+133                             input [127:0] in;
+134                             reg [7:0] a0,a1,a2,a3;
+135                             reg [127:0] out;
+136                             integer col;
+137                             begin
+138        1/1                      out = 128'd0;
+139        1/1                      for (col = 0; col < 4; col = col+1) begin
+140        1/1                          a0 = in[127-col*32 -: 8];
+141        1/1                          a1 = in[119-col*32 -: 8];
+142        1/1                          a2 = in[111-col*32 -: 8];
+143        1/1                          a3 = in[103-col*32 -: 8];
+144        1/1                          out[127-col*32 -: 8] = gf2(a0) ^ gf3(a1) ^ a2       ^ a3;
+145        1/1                          out[119-col*32 -: 8] = a0       ^ gf2(a1) ^ gf3(a2)  ^ a3;
+146        1/1                          out[111-col*32 -: 8] = a0       ^ a1      ^ gf2(a2)  ^ gf3(a3);
+147        1/1                          out[103-col*32 -: 8] = gf3(a0)  ^ a1      ^ a2       ^ gf2(a3);
+148                                 end
+149        1/1                      mix_columns = out;
+150                             end
+151                         endfunction
+152                     
+153                         function [127:0] add_round_key;
+154                             input [127:0] s, rk;
+155        1/1                  begin add_round_key = s ^ rk; end
+156                         endfunction
+157                     
+158                         function [127:0] key_expand;
+159                             input [127:0] prev_key;
+160                             input [7:0]   rcon;
+161                             reg [31:0] w0,w1,w2,w3,tmp;
+162                             begin
+163        1/1                      w0  = prev_key[127:96];
+164        1/1                      w1  = prev_key[ 95:64];
+165        1/1                      w2  = prev_key[ 63:32];
+166        1/1                      w3  = prev_key[ 31: 0];
+167        1/1                      tmp = {sbox(w3[23:16]), sbox(w3[15:8]), sbox(w3[7:0]), sbox(w3[31:24])};
+168        1/1                      tmp[31:24] = tmp[31:24] ^ rcon;
+169        1/1                      w0  = w0 ^ tmp;
+170        1/1                      w1  = w1 ^ w0;
+171        1/1                      w2  = w2 ^ w1;
+172        1/1                      w3  = w3 ^ w2;
+173        1/1                      key_expand = {w0, w1, w2, w3};
+174                             end
+175                         endfunction
+176                     
+177                         function [7:0] gf2;
+178                             input [7:0] a;
+179        1/1                  begin gf2 = a[7] ? ({a[6:0],1'b0} ^ 8'h1b) : {a[6:0],1'b0}; end
+180                         endfunction
+181                     
+182                         function [7:0] gf3;
+183                             input [7:0] a;
+184        1/1                  begin gf3 = gf2(a) ^ a; end
+185                         endfunction
+186                     
+187                         function [7:0] sbox;
+188                             input [7:0] in;
+189                             reg [7:0] lut [0:255];
+190                             begin
+191        4/4                      lut[8'h00]=8'h63; lut[8'h01]=8'h7c; lut[8'h02]=8'h77; lut[8'h03]=8'h7b;
+192        4/4                      lut[8'h04]=8'hf2; lut[8'h05]=8'h6b; lut[8'h06]=8'h6f; lut[8'h07]=8'hc5;
+193        4/4                      lut[8'h08]=8'h30; lut[8'h09]=8'h01; lut[8'h0a]=8'h67; lut[8'h0b]=8'h2b;
+194        4/4                      lut[8'h0c]=8'hfe; lut[8'h0d]=8'hd7; lut[8'h0e]=8'hab; lut[8'h0f]=8'h76;
+195        4/4                      lut[8'h10]=8'hca; lut[8'h11]=8'h82; lut[8'h12]=8'hc9; lut[8'h13]=8'h7d;
+196        4/4                      lut[8'h14]=8'hfa; lut[8'h15]=8'h59; lut[8'h16]=8'h47; lut[8'h17]=8'hf0;
+197        4/4                      lut[8'h18]=8'had; lut[8'h19]=8'hd4; lut[8'h1a]=8'ha2; lut[8'h1b]=8'haf;
+198        4/4                      lut[8'h1c]=8'h9c; lut[8'h1d]=8'ha4; lut[8'h1e]=8'h72; lut[8'h1f]=8'hc0;
+199        4/4                      lut[8'h20]=8'hb7; lut[8'h21]=8'hfd; lut[8'h22]=8'h93; lut[8'h23]=8'h26;
+200        4/4                      lut[8'h24]=8'h36; lut[8'h25]=8'h3f; lut[8'h26]=8'hf7; lut[8'h27]=8'hcc;
+201        4/4                      lut[8'h28]=8'h34; lut[8'h29]=8'ha5; lut[8'h2a]=8'he5; lut[8'h2b]=8'hf1;
+202        4/4                      lut[8'h2c]=8'h71; lut[8'h2d]=8'hd8; lut[8'h2e]=8'h31; lut[8'h2f]=8'h15;
+203        4/4                      lut[8'h30]=8'h04; lut[8'h31]=8'hc7; lut[8'h32]=8'h23; lut[8'h33]=8'hc3;
+204        4/4                      lut[8'h34]=8'h18; lut[8'h35]=8'h96; lut[8'h36]=8'h05; lut[8'h37]=8'h9a;
+205        4/4                      lut[8'h38]=8'h07; lut[8'h39]=8'h12; lut[8'h3a]=8'h80; lut[8'h3b]=8'he2;
+206        4/4                      lut[8'h3c]=8'heb; lut[8'h3d]=8'h27; lut[8'h3e]=8'hb2; lut[8'h3f]=8'h75;
+207        4/4                      lut[8'h40]=8'h09; lut[8'h41]=8'h83; lut[8'h42]=8'h2c; lut[8'h43]=8'h1a;
+208        4/4                      lut[8'h44]=8'h1b; lut[8'h45]=8'h6e; lut[8'h46]=8'h5a; lut[8'h47]=8'ha0;
+209        4/4                      lut[8'h48]=8'h52; lut[8'h49]=8'h3b; lut[8'h4a]=8'hd6; lut[8'h4b]=8'hb3;
+210        4/4                      lut[8'h4c]=8'h29; lut[8'h4d]=8'he3; lut[8'h4e]=8'h2f; lut[8'h4f]=8'h84;
+211        4/4                      lut[8'h50]=8'h53; lut[8'h51]=8'hd1; lut[8'h52]=8'h00; lut[8'h53]=8'hed;
+212        4/4                      lut[8'h54]=8'h20; lut[8'h55]=8'hfc; lut[8'h56]=8'hb1; lut[8'h57]=8'h5b;
+213        4/4                      lut[8'h58]=8'h6a; lut[8'h59]=8'hcb; lut[8'h5a]=8'hbe; lut[8'h5b]=8'h39;
+214        4/4                      lut[8'h5c]=8'h4a; lut[8'h5d]=8'h4c; lut[8'h5e]=8'h58; lut[8'h5f]=8'hcf;
+215        4/4                      lut[8'h60]=8'hd0; lut[8'h61]=8'hef; lut[8'h62]=8'haa; lut[8'h63]=8'hfb;
+216        4/4                      lut[8'h64]=8'h43; lut[8'h65]=8'h4d; lut[8'h66]=8'h33; lut[8'h67]=8'h85;
+217        4/4                      lut[8'h68]=8'h45; lut[8'h69]=8'hf9; lut[8'h6a]=8'h02; lut[8'h6b]=8'h7f;
+218        4/4                      lut[8'h6c]=8'h50; lut[8'h6d]=8'h3c; lut[8'h6e]=8'h9f; lut[8'h6f]=8'ha8;
+219        4/4                      lut[8'h70]=8'h51; lut[8'h71]=8'ha3; lut[8'h72]=8'h40; lut[8'h73]=8'h8f;
+220        4/4                      lut[8'h74]=8'h92; lut[8'h75]=8'h9d; lut[8'h76]=8'h38; lut[8'h77]=8'hf5;
+221        4/4                      lut[8'h78]=8'hbc; lut[8'h79]=8'hb6; lut[8'h7a]=8'hda; lut[8'h7b]=8'h21;
+222        4/4                      lut[8'h7c]=8'h10; lut[8'h7d]=8'hff; lut[8'h7e]=8'hf3; lut[8'h7f]=8'hd2;
+223        4/4                      lut[8'h80]=8'hcd; lut[8'h81]=8'h0c; lut[8'h82]=8'h13; lut[8'h83]=8'hec;
+224        4/4                      lut[8'h84]=8'h5f; lut[8'h85]=8'h97; lut[8'h86]=8'h44; lut[8'h87]=8'h17;
+225        4/4                      lut[8'h88]=8'hc4; lut[8'h89]=8'ha7; lut[8'h8a]=8'h7e; lut[8'h8b]=8'h3d;
+226        4/4                      lut[8'h8c]=8'h64; lut[8'h8d]=8'h5d; lut[8'h8e]=8'h19; lut[8'h8f]=8'h73;
+227        4/4                      lut[8'h90]=8'h60; lut[8'h91]=8'h81; lut[8'h92]=8'h4f; lut[8'h93]=8'hdc;
+228        4/4                      lut[8'h94]=8'h22; lut[8'h95]=8'h2a; lut[8'h96]=8'h90; lut[8'h97]=8'h88;
+229        4/4                      lut[8'h98]=8'h46; lut[8'h99]=8'hee; lut[8'h9a]=8'hb8; lut[8'h9b]=8'h14;
+230        4/4                      lut[8'h9c]=8'hde; lut[8'h9d]=8'h5e; lut[8'h9e]=8'h0b; lut[8'h9f]=8'hdb;
+231        4/4                      lut[8'ha0]=8'he0; lut[8'ha1]=8'h32; lut[8'ha2]=8'h3a; lut[8'ha3]=8'h0a;
+232        4/4                      lut[8'ha4]=8'h49; lut[8'ha5]=8'h06; lut[8'ha6]=8'h24; lut[8'ha7]=8'h5c;
+233        4/4                      lut[8'ha8]=8'hc2; lut[8'ha9]=8'hd3; lut[8'haa]=8'hac; lut[8'hab]=8'h62;
+234        4/4                      lut[8'hac]=8'h91; lut[8'had]=8'h95; lut[8'hae]=8'he4; lut[8'haf]=8'h79;
+235        4/4                      lut[8'hb0]=8'he7; lut[8'hb1]=8'hc8; lut[8'hb2]=8'h37; lut[8'hb3]=8'h6d;
+236        4/4                      lut[8'hb4]=8'h8d; lut[8'hb5]=8'hd5; lut[8'hb6]=8'h4e; lut[8'hb7]=8'ha9;
+237        4/4                      lut[8'hb8]=8'h6c; lut[8'hb9]=8'h56; lut[8'hba]=8'hf4; lut[8'hbb]=8'hea;
+238        4/4                      lut[8'hbc]=8'h65; lut[8'hbd]=8'h7a; lut[8'hbe]=8'hae; lut[8'hbf]=8'h08;
+239        4/4                      lut[8'hc0]=8'hba; lut[8'hc1]=8'h78; lut[8'hc2]=8'h25; lut[8'hc3]=8'h2e;
+240        4/4                      lut[8'hc4]=8'h1c; lut[8'hc5]=8'ha6; lut[8'hc6]=8'hb4; lut[8'hc7]=8'hc6;
+241        4/4                      lut[8'hc8]=8'he8; lut[8'hc9]=8'hdd; lut[8'hca]=8'h74; lut[8'hcb]=8'h1f;
+242        4/4                      lut[8'hcc]=8'h4b; lut[8'hcd]=8'hbd; lut[8'hce]=8'h8b; lut[8'hcf]=8'h8a;
+243        4/4                      lut[8'hd0]=8'h70; lut[8'hd1]=8'h3e; lut[8'hd2]=8'hb5; lut[8'hd3]=8'h66;
+244        4/4                      lut[8'hd4]=8'h48; lut[8'hd5]=8'h03; lut[8'hd6]=8'hf6; lut[8'hd7]=8'h0e;
+245        4/4                      lut[8'hd8]=8'h61; lut[8'hd9]=8'h35; lut[8'hda]=8'h57; lut[8'hdb]=8'hb9;
+246        4/4                      lut[8'hdc]=8'h86; lut[8'hdd]=8'hc1; lut[8'hde]=8'h1d; lut[8'hdf]=8'h9e;
+247        4/4                      lut[8'he0]=8'he1; lut[8'he1]=8'hf8; lut[8'he2]=8'h98; lut[8'he3]=8'h11;
+248        4/4                      lut[8'he4]=8'h69; lut[8'he5]=8'hd9; lut[8'he6]=8'h8e; lut[8'he7]=8'h94;
+249        4/4                      lut[8'he8]=8'h9b; lut[8'he9]=8'h1e; lut[8'hea]=8'h87; lut[8'heb]=8'he9;
+250        4/4                      lut[8'hec]=8'hce; lut[8'hed]=8'h55; lut[8'hee]=8'h28; lut[8'hef]=8'hdf;
+251        4/4                      lut[8'hf0]=8'h8c; lut[8'hf1]=8'ha1; lut[8'hf2]=8'h89; lut[8'hf3]=8'h0d;
+252        4/4                      lut[8'hf4]=8'hbf; lut[8'hf5]=8'he6; lut[8'hf6]=8'h42; lut[8'hf7]=8'h68;
+253        4/4                      lut[8'hf8]=8'h41; lut[8'hf9]=8'h99; lut[8'hfa]=8'h2d; lut[8'hfb]=8'h0f;
+254        4/4                      lut[8'hfc]=8'hb0; lut[8'hfd]=8'h54; lut[8'hfe]=8'hbb; lut[8'hff]=8'h16;
+255        1/1                      sbox = lut[in];
+
+-------------------------------------------------------------------------------
+Cond Coverage for Module : aes_top
+
+               Total   Covered  Percent
+Conditions          6        6   100.00
+Logical             6        6   100.00
+Non-Logical         0        0
+Event               0        0
+
+ LINE       179
+ EXPRESSION (a[7] ? (({a[6:0], 1'b0} ^ 8'h1b)) : ({a[6:0], 1'b0}))
+             --1-
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       32
+ EXPRESSION (state == S_KEYEXP)
+            ---------1---------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       79
+ EXPRESSION (round_cnt == 4'd9)
+            ---------1---------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+-------------------------------------------------------------------------------
+Toggle Coverage for Module : aes_top
+                Total Covered Percent 
+Totals          11    11      100.00  
+Total Bits      1048  1048    100.00  
+Total Bits 0->1 524   524     100.00  
+Total Bits 1->0 524   524     100.00  
+
+                              
+Ports          7   7   100.00 
+Port Bits      776 776 100.00 
+Port Bits 0->1 388 388 100.00 
+Port Bits 1->0 388 388 100.00 
+
+                                
+Signals          4   4   100.00 
+Signal Bits      272 272 100.00 
+Signal Bits 0->1 136 136 100.00 
+Signal Bits 1->0 136 136 100.00 
+
+Port Details
+                  Toggle Toggle 1->0 Toggle 0->1 Direction 
+clk               Yes    Yes         Yes         INPUT     
+rst_n             Yes    Yes         Yes         INPUT     
+start             Yes    Yes         Yes         INPUT     
+plaintext[127:0]  Yes    Yes         Yes         INPUT     
+key[127:0]        Yes    Yes         Yes         INPUT     
+ciphertext[127:0] Yes    Yes         Yes         OUTPUT    
+done              Yes    Yes         Yes         OUTPUT    
+
+Signal Details
+                 Toggle Toggle 1->0 Toggle 0->1 
+state[2:0]       Yes    Yes         Yes         
+round_cnt[3:0]   Yes    Yes         Yes         
+state_reg[127:0] Yes    Yes         Yes         
+kexp_done        Yes    Yes         Yes         
+
+
+-------------------------------------------------------------------------------
+FSM Coverage for Module : aes_top
+Summary for FSM :: state
+            Total Covered Percent                         
+States      6     6       100.00  (Not included in score) 
+Transitions 10    7       70.00                           
+Sequences   0     0                                       
+
+State, Transition and Sequence Details for FSM :: state
+-------------------------------------------------------------------------------
+states   Line No. Covered 
+S_DONE   87       Covered 
+S_FINAL  79       Covered 
+S_IDLE   52       Covered 
+S_INIT   65       Covered 
+S_KEYEXP 61       Covered 
+S_ROUND  71       Covered 
+
+transitions      Line No. Covered     
+S_DONE->S_IDLE   52       Covered     
+S_FINAL->S_DONE  87       Covered     
+S_FINAL->S_IDLE  52       Not Covered 
+S_IDLE->S_KEYEXP 61       Covered     
+S_INIT->S_IDLE   52       Not Covered 
+S_INIT->S_ROUND  71       Covered     
+S_KEYEXP->S_IDLE 52       Not Covered 
+S_KEYEXP->S_INIT 65       Covered     
+S_ROUND->S_FINAL 79       Covered     
+S_ROUND->S_IDLE  52       Covered     
+
+
+-------------------------------------------------------------------------------
+Branch Coverage for Module : aes_top
+         Line No. Total Covered Percent 
+Branches          16    15      93.75   
+IF       29       3     3       100.00  
+IF       51       11    10      90.91   
+TERNARY  179      2     2       100.00  
+
+
+29                 if (!rst_n) begin
+                   -1-  
+30                     kexp_done <= 1'b0;
+                       ==>
+31                     for (i = 0; i <= 10; i = i+1) round_keys[i] <= 128'd0;
+32                 end else if (state == S_KEYEXP) begin
+                            -2-  
+33                     round_keys[0]  <= key;
+                       ==>
+34                     round_keys[1]  <= key_expand(key,             8'h01);
+35                     round_keys[2]  <= key_expand(key_expand(key,8'h01), 8'h02);
+36                     round_keys[3]  <= key_expand(key_expand(key_expand(key,8'h01),8'h02), 8'h04);
+37                     round_keys[4]  <= key_expand(key_expand(key_expand(key_expand(key,8'h01),8'h02),8'h04), 8'h08);
+38                     round_keys[5]  <= key_expand(key_expand(key_expand(key_expand(key_expand(key,8'h01),8'h02),8'h04),8'h08), 8'h10);
+39                     round_keys[6]  <= key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key,8'h01),8'h02),8'h04),8'h08),8'h10), 8'h20);
+40                     round_keys[7]  <= key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key,8'h01),8'h02),8'h04),8'h08),8'h10),8'h20), 8'h40);
+41                     round_keys[8]  <= key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key,8'h01),8'h02),8'h04),8'h08),8'h10),8'h20),8'h40), 8'h80);
+42                     round_keys[9]  <= key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key,8'h01),8'h02),8'h04),8'h08),8'h10),8'h20),8'h40),8'h80), 8'h1b);
+43                     round_keys[10] <= key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key_expand(key,8'h01),8'h02),8'h04),8'h08),8'h10),8'h20),8'h40),8'h80),8'h1b), 8'h36);
+44                     kexp_done <= 1'b1;
+45                 end else begin
+46                     kexp_done <= 1'b0;
+                       ==>
+
+Branches:
+
+-1- -2- Status  
+1   -   Covered 
+0   1   Covered 
+0   0   Covered 
+
+
+51                 if (!rst_n) begin
+                   -1-  
+52                     state      <= S_IDLE;
+                       ==>
+53                     round_cnt  <= 4'd0;
+54                     state_reg  <= 128'd0;
+55                     ciphertext <= 128'd0;
+56                     done       <= 1'b0;
+57                 end else begin
+58                     done <= 1'b0;
+59                     case (state)
+                       -2-  
+60                         S_IDLE: begin
+61                             if (start) state <= S_KEYEXP;
+                               -3-  
+                               ==>
+                               MISSING_ELSE
+                               ==>
+62                         end
+63         
+64                         S_KEYEXP: begin
+65                             if (kexp_done) state <= S_INIT;
+                               -4-  
+                               ==>
+                               MISSING_ELSE
+                               ==>
+66                         end
+67         
+68                         S_INIT: begin
+69                             state_reg <= plaintext ^ round_keys[0];
+                               ==>
+70                             round_cnt <= 4'd1;
+71                             state     <= S_ROUND;
+72                         end
+73         
+74                         S_ROUND: begin
+75                             state_reg <= add_round_key(
+76                                             mix_columns(shift_rows(sub_bytes(state_reg))),
+77                                             round_keys[round_cnt]);
+78                             round_cnt <= round_cnt + 4'd1;
+79                             if (round_cnt == 4'd9) state <= S_FINAL;
+                               -5-  
+                               ==>
+                               MISSING_ELSE
+                               ==>
+80                         end
+81         
+82                         S_FINAL: begin
+83                             ciphertext <= add_round_key(
+                               ==>
+84                                              shift_rows(sub_bytes(state_reg)),
+85                                              round_keys[10]);
+86                             done  <= 1'b1;
+87                             state <= S_DONE;
+88                         end
+89         
+90                         S_DONE: begin
+91                             state <= S_IDLE;
+                               ==>
+92                         end
+93         
+94                         default: state <= S_IDLE;
+                           ==>
+
+Branches:
+
+-1- -2-       -3- -4- -5- Status      
+1   -         -   -   -   Covered     
+0   S_IDLE    1   -   -   Covered     
+0   S_IDLE    0   -   -   Covered     
+0   S_KEYEXP  -   1   -   Covered     
+0   S_KEYEXP  -   0   -   Covered     
+0   S_INIT    -   -   -   Covered     
+0   S_ROUND   -   -   1   Covered     
+0   S_ROUND   -   -   0   Covered     
+0   S_FINAL   -   -   -   Covered     
+0   S_DONE    -   -   -   Covered     
+0   default   -   -   -   Not Covered 
+
+
+179                begin gf2 = a[7] ? ({a[6:0],1'b0} ^ 8'h1b) : {a[6:0],1'b0}; end
+                                    -1-  
+                                    ==>  
+                                    ==>  
+
+Branches:
+
+-1- Status  
+1   Covered 
+0   Covered 
+
+
+-------------------------------------------------------------------------------
+===============================================================================
+Module Instance : aes_tb_high_cov.u_dut
+===============================================================================
+
+Instance :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 92.69  99.71 100.00 100.00  70.00  93.75 
+
+
+Instance's subtree :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 92.69  99.71 100.00 100.00  70.00  93.75 
+
+
+Module : 
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME    
+ 92.69  99.71 100.00 100.00  70.00  93.75 aes_top 
+
+
+Parent : 
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME            
+ 70.14  90.74  40.00  99.81 --      50.00 aes_tb_high_cov 
+
+
+Subtrees :
+
+
+no children
+----------------
+
+
+-------------------------------------------------------------------------------
+Since this is the module's only instance, the coverage report is the same as for the module.

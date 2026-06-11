@@ -1,0 +1,214 @@
+global coverage_group 0 0 aes_tb_high_cov::cg_aes __coverage_cg_aes unused_cg_aes_loop_label aes_tb_high_cov 0 0 0 0 0  ( 0 
+)
+ 1 1
+ 0 25 /home/runner/testbench.sv
+ 30 0 0 0 0 0 0 0 0 0  1
+0
+0
+26
+0 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0 0
+ 0
+ 0 0
+ 0 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+0
+0
+0
+64
+0
+ 0
+
+7
+0
+0
+0
+ 12 cp_fsm_state 32 0 0 0 0 0 0 33 cg_aes::aes_tb_high_cov_cg_aes_fn 33 cg_aes::aes_tb_high_cov_cg_aes_fn 0 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 0 -1 2 3 0 0 0 0 2 0 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 6 1 1 0 0 1 1 4 idle 33 0 0 1 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 35 cg_aes::aes_tb_high_cov_cg_aes_fn_0 0 0 0 0 0 0 0
+ 0
+ 1 1 0 0 1 1 6 keyexp 34 0 0 1 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 35 cg_aes::aes_tb_high_cov_cg_aes_fn_1 0 0 0 0 0 0 0
+ 0
+ 1 1 0 0 1 1 7 init_st 35 0 0 1 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 35 cg_aes::aes_tb_high_cov_cg_aes_fn_2 0 0 0 0 0 0 0
+ 0
+ 1 1 0 0 1 1 7 round_r 36 0 0 1 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 35 cg_aes::aes_tb_high_cov_cg_aes_fn_3 0 0 0 0 0 0 0
+ 0
+ 1 1 0 0 1 1 7 final_r 37 0 0 1 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 35 cg_aes::aes_tb_high_cov_cg_aes_fn_4 0 0 0 0 0 0 0
+ 0
+ 1 1 0 0 1 1 6 done_s 38 0 0 1 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 35 cg_aes::aes_tb_high_cov_cg_aes_fn_5 0 0 0 0 0 0 0
+ 0
+
+ 12 cp_fsm_trans 41 0 0 0 0 0 0 33 cg_aes::aes_tb_high_cov_cg_aes_fn 33 cg_aes::aes_tb_high_cov_cg_aes_fn 0 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 0 -1 2 3 0 0 0 0 2 0 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 6 1 4 0 0 1 1 14 idle_to_keyexp 42 0 0 4 0 -1 0 0 0 0 0 0 1 2 1 1 0 0 -1 0 4 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 35 cg_aes::aes_tb_high_cov_cg_aes_fn_0 0 0 0 0 0 0 0
+ 0
+ 1 0 0 -1 0 4 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 35 cg_aes::aes_tb_high_cov_cg_aes_fn_1 0 0 0 0 0 0 0
+ 0
+ 1 4 0 0 1 1 14 keyexp_to_init 43 0 0 4 0 -1 0 0 0 0 0 0 1 2 1 1 0 0 -1 0 4 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 35 cg_aes::aes_tb_high_cov_cg_aes_fn_1 0 0 0 0 0 0 0
+ 0
+ 1 0 0 -1 0 4 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 35 cg_aes::aes_tb_high_cov_cg_aes_fn_2 0 0 0 0 0 0 0
+ 0
+ 1 4 0 0 1 1 13 init_to_round 44 0 0 4 0 -1 0 0 0 0 0 0 1 2 1 1 0 0 -1 0 4 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 35 cg_aes::aes_tb_high_cov_cg_aes_fn_2 0 0 0 0 0 0 0
+ 0
+ 1 0 0 -1 0 4 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 35 cg_aes::aes_tb_high_cov_cg_aes_fn_3 0 0 0 0 0 0 0
+ 0
+ 1 4 0 0 1 1 14 round_to_final 45 0 0 4 0 -1 0 0 0 0 0 0 1 2 1 1 0 0 -1 0 4 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 35 cg_aes::aes_tb_high_cov_cg_aes_fn_3 0 0 0 0 0 0 0
+ 0
+ 1 0 0 -1 0 4 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 35 cg_aes::aes_tb_high_cov_cg_aes_fn_4 0 0 0 0 0 0 0
+ 0
+ 1 4 0 0 1 1 15 final_to_done_s 46 0 0 4 0 -1 0 0 0 0 0 0 1 2 1 1 0 0 -1 0 4 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 35 cg_aes::aes_tb_high_cov_cg_aes_fn_4 0 0 0 0 0 0 0
+ 0
+ 1 0 0 -1 0 4 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 35 cg_aes::aes_tb_high_cov_cg_aes_fn_5 0 0 0 0 0 0 0
+ 0
+ 1 4 0 0 1 1 14 done_s_to_idle 47 0 0 4 0 -1 0 0 0 0 0 0 1 2 1 1 0 0 -1 0 4 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 35 cg_aes::aes_tb_high_cov_cg_aes_fn_5 0 0 0 0 0 0 0
+ 0
+ 1 0 0 -1 0 4 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 35 cg_aes::aes_tb_high_cov_cg_aes_fn_0 0 0 0 0 0 0 0
+ 0
+
+ 13 cp_start_high 50 0 0 0 0 0 0 35 cg_aes::aes_tb_high_cov_cg_aes_fn_6 35 cg_aes::aes_tb_high_cov_cg_aes_fn_6 0 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 0 -1 2 1 0 0 0 0 2 0 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 1 1 1 0 0 1 1 8 asserted 50 0 0 1 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 35 cg_aes::aes_tb_high_cov_cg_aes_fn_7 0 0 0 0 0 0 0
+ 0
+
+ 12 cp_done_high 51 0 0 0 0 0 0 35 cg_aes::aes_tb_high_cov_cg_aes_fn_8 35 cg_aes::aes_tb_high_cov_cg_aes_fn_8 0 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 0 -1 2 1 0 0 0 0 2 0 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 1 1 1 0 0 1 1 8 asserted 51 0 0 1 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 35 cg_aes::aes_tb_high_cov_cg_aes_fn_7 0 0 0 0 0 0 0
+ 0
+
+ 13 cp_rst_active 53 0 0 0 0 0 0 35 cg_aes::aes_tb_high_cov_cg_aes_fn_9 35 cg_aes::aes_tb_high_cov_cg_aes_fn_9 0 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 0 -1 2 1 0 0 0 0 2 0 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 2 1 1 0 0 1 1 10 deasserted 54 0 0 1 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 35 cg_aes::aes_tb_high_cov_cg_aes_fn_a 0 0 0 0 0 0 0
+ 0
+ 1 1 0 0 1 1 6 active 55 0 0 1 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 35 cg_aes::aes_tb_high_cov_cg_aes_fn_7 0 0 0 0 0 0 0
+ 0
+
+ 13 cp_sbox_input 58 0 0 0 0 0 0 35 cg_aes::aes_tb_high_cov_cg_aes_fn_b 35 cg_aes::aes_tb_high_cov_cg_aes_fn_b 0 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 0 -1 2 8 0 0 1 0 2 0 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 4 1 1 0 0 1 1 3 low 59 0 0 1 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 35 cg_aes::aes_tb_high_cov_cg_aes_fn_c 0 35 cg_aes::aes_tb_high_cov_cg_aes_fn_d 0 0 0 0 0
+ 0
+ 1 1 0 0 1 1 6 mid_lo 60 0 0 1 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 35 cg_aes::aes_tb_high_cov_cg_aes_fn_e 0 35 cg_aes::aes_tb_high_cov_cg_aes_fn_f 0 0 0 0 0
+ 0
+ 1 1 0 0 1 1 6 mid_hi 61 0 0 1 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 36 cg_aes::aes_tb_high_cov_cg_aes_fn_10 0 36 cg_aes::aes_tb_high_cov_cg_aes_fn_11 0 0 0 0 0
+ 0
+ 1 1 0 0 1 1 4 high 62 0 0 1 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 36 cg_aes::aes_tb_high_cov_cg_aes_fn_12 0 36 cg_aes::aes_tb_high_cov_cg_aes_fn_13 0 0 0 0 0
+ 0
+
+ 12 cp_key_byte0 65 0 0 0 0 0 0 36 cg_aes::aes_tb_high_cov_cg_aes_fn_14 36 cg_aes::aes_tb_high_cov_cg_aes_fn_14 0 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 0 -1 2 8 0 0 1 0 2 0 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 0
+ 4 1 1 0 0 1 1 4 zero 66 0 0 1 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 35 cg_aes::aes_tb_high_cov_cg_aes_fn_c 0 0 0 0 0 0 0
+ 0
+ 1 1 0 0 1 1 3 low 67 0 0 1 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 36 cg_aes::aes_tb_high_cov_cg_aes_fn_15 0 35 cg_aes::aes_tb_high_cov_cg_aes_fn_f 0 0 0 0 0
+ 0
+ 1 1 0 0 1 1 4 high 68 0 0 1 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 36 cg_aes::aes_tb_high_cov_cg_aes_fn_10 0 36 cg_aes::aes_tb_high_cov_cg_aes_fn_16 0 0 0 0 0
+ 0
+ 1 1 0 0 1 1 7 all_one 69 0 0 1 0 0 0 0 0 0 0 0 0 0 -1 0 0 -1 0 0 1 1 1 36 cg_aes::aes_tb_high_cov_cg_aes_fn_13 0 0 0 0 0 0 0
+ 0
+
+end_coverage_group

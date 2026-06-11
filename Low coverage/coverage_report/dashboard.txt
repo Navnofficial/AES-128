@@ -1,0 +1,27 @@
+Dashboard
+
+Date: Thu Jun 11 11:06:34 2026
+
+User: unknown
+
+Version: X-2025.06-SP1
+Command line: urg -dir coverage_db.vdb -report coverage_report -format both
+Number of tests: 1
+
+-------------------------------------------------------------------------------
+Total Coverage Summary 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 73.41  99.21 100.00  34.48  50.00  83.33 
+
+
+-------------------------------------------------------------------------------
+Hierarchical coverage data for top-level instances 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME           
+ 73.41  99.21 100.00  34.48  50.00  83.33 aes_tb_low_cov 
+
+
+-------------------------------------------------------------------------------
+Total Module Definition Coverage Summary 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 73.41  99.21 100.00  34.48  50.00  83.33 
+
