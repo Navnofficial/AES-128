@@ -1,0 +1,13 @@
+Design Module List
+
+Total Module Definition Coverage Summary 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 83.43  97.58  72.73  99.90  70.00  76.92 
+
+
+Total modules in report: 2
+-------------------------------------------------------------------------------
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME            
+ 70.14  90.74  40.00  99.81 --      50.00 aes_tb_high_cov 
+ 92.69  99.71 100.00 100.00  70.00  93.75 aes_top         
+

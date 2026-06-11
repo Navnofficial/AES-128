@@ -1,0 +1,181 @@
+Group : aes_tb_high_cov::cg_aes
+
+===============================================================================
+Group : aes_tb_high_cov::cg_aes
+===============================================================================
+SCORE  WEIGHT GOAL   AT LEAST AUTO BIN MAX PRINT MISSING 
+100.00 1      100    1        64           64            
+
+
+Source File(s) : 
+
+/home/vlsi/AES/aes_tb_high_cov.v
+
+
+
+-------------------------------------------------------------------------------
+
+Summary for Group   aes_tb_high_cov::cg_aes
+
+
+
+CATEGORY  EXPECTED UNCOVERED COVERED PERCENT 
+Variables 24       0         24      100.00  
+
+
+Variables for Group  aes_tb_high_cov::cg_aes
+
+
+VARIABLE      EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST AUTO BIN MAX COMMENT 
+cp_fsm_state  6        0         6       100.00  100  1      1        0                    
+cp_fsm_trans  6        0         6       100.00  100  1      1        0                    
+cp_start_high 1        0         1       100.00  100  1      1        0                    
+cp_done_high  1        0         1       100.00  100  1      1        0                    
+cp_rst_active 2        0         2       100.00  100  1      1        0                    
+cp_sbox_input 4        0         4       100.00  100  1      1        0                    
+cp_key_byte0  4        0         4       100.00  100  1      1        0                    
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_fsm_state
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 6        0         6       100.00  
+
+
+User Defined Bins for cp_fsm_state
+
+
+Bins
+
+NAME    COUNT AT LEAST 
+done_s  12    1        
+final_r 12    1        
+round_r 109   1        
+init_st 13    1        
+keyexp  26    1        
+idle    36    1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_fsm_trans
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 6        0         6       100.00  
+
+
+User Defined Bins for cp_fsm_trans
+
+
+Bins
+
+NAME            COUNT AT LEAST 
+done_s_to_idle  11    1        
+final_to_done_s 12    1        
+round_to_final  12    1        
+init_to_round   13    1        
+keyexp_to_init  13    1        
+idle_to_keyexp  13    1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_start_high
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 1        0         1       100.00  
+
+
+User Defined Bins for cp_start_high
+
+
+Bins
+
+NAME     COUNT AT LEAST 
+asserted 13    1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_done_high
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 1        0         1       100.00  
+
+
+User Defined Bins for cp_done_high
+
+
+Bins
+
+NAME     COUNT AT LEAST 
+asserted 12    1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_rst_active
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 2        0         2       100.00  
+
+
+User Defined Bins for cp_rst_active
+
+
+Bins
+
+NAME       COUNT AT LEAST 
+active     200   1        
+deasserted 8     1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_sbox_input
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 4        0         4       100.00  
+
+
+User Defined Bins for cp_sbox_input
+
+
+Bins
+
+NAME   COUNT AT LEAST 
+high   21    1        
+mid_hi 31    1        
+mid_lo 16    1        
+low    140   1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_key_byte0
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 4        0         4       100.00  
+
+
+User Defined Bins for cp_key_byte0
+
+
+Bins
+
+NAME    COUNT AT LEAST 
+all_one 16    1        
+high    16    1        
+low     84    1        
+zero    92    1        
+
+

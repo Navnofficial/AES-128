@@ -1,0 +1,11 @@
+Design Hierarchy
+
+
+----------------
+SCORE  LINE   COND   TOGGLE FSM    BRANCH                
+ 73.41  99.21 100.00  34.48  50.00  83.33 aes_tb_low_cov 
+  
+  ----------------
+  SCORE  LINE   COND   TOGGLE FSM    BRANCH       
+   75.95  99.42 100.00  42.84  50.00  87.50 u_dut 
+
